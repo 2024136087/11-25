@@ -1,0 +1,355 @@
+주사위 게임
+
+import 'package:flutter/material.dart';
+import 'dart:math';
+import 'ascii_page.dart';
+
+void main() {
+  runApp(const DiceGameApp());
+}
+
+class DiceGameApp extends StatelessWidget {
+  const DiceGameApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'Flutter Dice Game',
+      theme: ThemeData(primarySwatch: Colors.red, useMaterial3: true),
+      home: const DicePage(),
+    );
+  }
+}
+
+class DicePage extends StatefulWidget {
+  const DicePage({super.key});
+
+  @override
+  State<DicePage> createState() => _DicePageState();
+}
+
+class _DicePageState extends State<DicePage>
+    with SingleTickerProviderStateMixin {
+  int leftDiceNumber = 1;
+  int rightDiceNumber = 1;
+  late AnimationController _controller;
+  late Animation<double> _animation;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      duration: const Duration(seconds: 1),
+      vsync: this,
+    );
+
+    // Use a curved animation for a more natural roll effect
+    _animation = CurvedAnimation(
+      parent: _controller,
+      curve: Curves.fastOutSlowIn,
+    );
+
+    _controller.addListener(() {
+      // Randomize dice numbers while animating to simulate rolling
+      if (_controller.isAnimating) {
+        setState(() {
+          leftDiceNumber = Random().nextInt(6) + 1;
+          rightDiceNumber = Random().nextInt(6) + 1;
+        });
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void rollDice() {
+    // Reset and start the animation
+    _controller.forward(from: 0.0).then((_) {
+      // Ensure final numbers are set when animation completes
+      setState(() {
+        leftDiceNumber = Random().nextInt(6) + 1;
+        rightDiceNumber = Random().nextInt(6) + 1;
+      });
+    });
+  }
+
+  // Helper to get the icon based on number
+  IconData getDiceIcon(int number) {
+    switch (number) {
+      case 1:
+        return Icons.looks_one;
+      case 2:
+        return Icons.looks_two;
+      case 3:
+        return Icons.looks_3;
+      case 4:
+        return Icons.looks_4;
+      case 5:
+        return Icons.looks_5;
+      case 6:
+        return Icons.looks_6;
+      default:
+        return Icons.looks_one;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.red,
+      appBar: AppBar(
+        title: const Text(
+          'Dice Game',
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+        ),
+        backgroundColor: Colors.red,
+        elevation: 0,
+        centerTitle: true,
+      ),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: GestureDetector(
+                      onTap: rollDice,
+                      child: AnimatedBuilder(
+                        animation: _animation,
+                        builder: (context, child) {
+                          // Rotate the dice based on animation value
+                          // 2 * pi * 2 means it rotates 2 full circles
+                          return Transform.rotate(
+                            angle: _animation.value * 2 * pi * 2,
+                            child: child,
+                          );
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(20),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.2),
+                                blurRadius: 10,
+                                offset: const Offset(5, 5),
+                              ),
+                            ],
+                          ),
+                          child: Icon(
+                            getDiceIcon(leftDiceNumber),
+                            size: 100,
+                            color: Colors.red,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: GestureDetector(
+                      onTap: rollDice,
+                      child: AnimatedBuilder(
+                        animation: _animation,
+                        builder: (context, child) {
+                          // Rotate in opposite direction for variety
+                          return Transform.rotate(
+                            angle: -_animation.value * 2 * pi * 2,
+                            child: child,
+                          );
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(20),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.2),
+                                blurRadius: 10,
+                                offset: const Offset(5, 5),
+                              ),
+                            ],
+                          ),
+                          child: Icon(
+                            getDiceIcon(rightDiceNumber),
+                            size: 100,
+                            color: Colors.red,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 50),
+            ElevatedButton(
+              onPressed: rollDice,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.white,
+                foregroundColor: Colors.red,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 40,
+                  vertical: 15,
+                ),
+                textStyle: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(30),
+                ),
+              ),
+              child: const Text('ROLL DICE'),
+            ),
+            const SizedBox(height: 20),
+            ElevatedButton(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const AsciiArtPage()),
+                );
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.black,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 10,
+                ),
+              ),
+              child: const Text('VIEW ASCII ART'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+
+아스키코드
+
+import 'dart:async';
+import 'dart:typed_data';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
+import 'package:image/image.dart' as img;
+
+class AsciiArtPage extends StatefulWidget {
+  const AsciiArtPage({super.key});
+
+  @override
+  State<AsciiArtPage> createState() => _AsciiArtPageState();
+}
+
+class _AsciiArtPageState extends State<AsciiArtPage> {
+  String asciiArt = "Loading...";
+  final String _chars = " .:-=+*#%@";
+
+  @override
+  void initState() {
+    super.initState();
+    _generateAscii();
+  }
+
+  Future<void> _generateAscii() async {
+    try {
+      // Load image from assets
+      final ByteData data = await rootBundle.load('assets/cat.png');
+      final Uint8List bytes = data.buffer.asUint8List();
+
+      // Decode image using the image package
+      final img.Image? image = img.decodeImage(bytes);
+
+      if (image == null) {
+        setState(() {
+          asciiArt = "Failed to decode image.";
+        });
+        return;
+      }
+
+      // Resize image to a manageable size for ASCII art
+      // Width determines the number of characters per line
+      const int targetWidth = 200;
+      // Calculate height based on aspect ratio and font aspect ratio (approx 0.55)
+      final int targetHeight =
+          (targetWidth * (image.height / image.width) * 0.5).toInt();
+
+      final img.Image resized = img.copyResize(
+        image,
+        width: targetWidth,
+        height: targetHeight,
+      );
+
+      final StringBuffer buffer = StringBuffer();
+
+      for (int y = 0; y < resized.height; y++) {
+        for (int x = 0; x < resized.width; x++) {
+          final img.Pixel pixel = resized.getPixel(x, y);
+
+          // Calculate brightness
+          final num brightness = pixel.luminanceNormalized;
+
+          // Map brightness to character
+          final int index = (brightness * (_chars.length - 1)).round();
+          buffer.write(_chars[index]);
+        }
+        buffer.writeln();
+      }
+
+      setState(() {
+        asciiArt = buffer.toString();
+      });
+    } catch (e) {
+      setState(() {
+        asciiArt = "Error: $e";
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.black,
+      appBar: AppBar(
+        title: const Text('ASCII Art', style: TextStyle(color: Colors.white)),
+        backgroundColor: Colors.black,
+        iconTheme: const IconThemeData(color: Colors.white),
+      ),
+      body: Center(
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: SingleChildScrollView(
+            scrollDirection: Axis.vertical,
+            child: Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: Text(
+                asciiArt,
+                softWrap: false,
+                style: const TextStyle(
+                  fontFamilyFallback: ['Courier New', 'Courier', 'monospace'],
+                  fontSize: 8,
+                  color: Colors.white,
+                  height: 1.0, // Tight line height
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
